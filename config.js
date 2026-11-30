@@ -18,8 +18,13 @@
 //   terraform -chdir=terraform/aws output -raw tracing_checked_url
 // An address offered as "Try an example" under the address box, for people who want to see
 // the page work before typing their own. Any Anchorage Bowl address in a residential district
-// works. This one is a house owned by the Municipality (Real Estate Services), chosen so the
-// example is not a private home. Leave it empty to hide the button.
-export const EXAMPLE_ADDRESS="132 E MANOR AVE";
+// works. This one is a house owned by Alaska Housing Finance Corporation (public housing),
+// chosen so the example is not a private home: a plain rectangular lot on one street, one
+// house whose map outline lines up with the lot, and room for both catalog plans.
+// The earlier example, 132 E MANOR AVE (Municipality-owned), was dropped on 2026-11-30: on that
+// block the building outlines sit about 35 degrees off the lots, so a neighbour's house was
+// clipped into the lot at an angle. Check a new example with tests/live-check.mjs and the
+// aerial photo before changing it. Leave it empty to hide the button.
+export const EXAMPLE_ADDRESS="8700 MIDLAND PL";
 
 export const SURVEY_READER={url:"https://61ifxlzls9.execute-api.us-west-2.amazonaws.com/prod/read-survey",checked:"https://61ifxlzls9.execute-api.us-west-2.amazonaws.com/prod/tracing-checked",key:"CzOCMnaDoEqvZ5z7nGwn5bOlhAeyZMt8sYwP79d4"};

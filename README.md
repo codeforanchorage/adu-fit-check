@@ -52,7 +52,7 @@ The page uses ES modules, so it has to be served rather than opened from disk.
 npm install        # only needed for the tests
 npm start          # http://127.0.0.1:8000/
 npm test
-node tests/live-check.mjs "132 E MANOR AVE"
+node tests/live-check.mjs "8700 MIDLAND PL"
 ```
 
 `npm test` covers the geometry, the zoning rules and plan check, the sun, the map data, and the page itself. `tests/ui.test.js` runs `index.html` and `ui.js` in a simulated browser (happy-dom) with a canvas that draws nothing and no network: it checks the words, the plan check table, tracing by keyboard, and what the page sends to the survey reader. `tests/view3d.test.js` runs `view3d.js` against a stand-in for three.js (`tests/fakes/`). Neither can see the picture, so look at the drawing and the 3D view in a browser after changing them.
