@@ -57,6 +57,12 @@ variable "daily_quota" {
   default     = 200
 }
 
+variable "shared_waf_ssm_parameter" {
+  description = "SSM parameter holding the ARN of the fleet's shared WAF (mcp-stats repo, fleet_waf_ssm_parameter)"
+  type        = string
+  default     = "/mcp-fleet/waf/web_acl_arn"
+}
+
 variable "spike_per_hour" {
   description = "Alarm when this many reads happen in one hour"
   type        = number

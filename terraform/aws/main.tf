@@ -231,6 +231,35 @@ resource "aws_api_gateway_gateway_response" "cors_5xx" {
   }
 }
 
+# A request the shared WAF blocks (below) answers 429 with the cross-origin header, so the
+# page shows "The AI reader has reached its limit for now" instead of a bare 403. The WAF
+# also blocks known attack payloads; those get the same answer, which is fine.
+resource "aws_api_gateway_gateway_response" "waf_limit" {
+  rest_api_id   = aws_api_gateway_rest_api.api.id
+  response_type = "WAF_FILTERED"
+  status_code   = "429"
+  response_parameters = {
+    "gatewayresponse.header.Access-Control-Allow-Origin" = "'*'"
+  }
+  response_templates = {
+    "application/json" = "{\"error\":\"limit\",\"message\":\"Too many requests from this network. Try again in a few minutes.\"}"
+  }
+}
+
+# The per-visitor limit: the stage sits behind the fleet's shared WAF (mcp-stats repo,
+# terraform/aws/shared_waf.tf). Its member entry there, `adu-survey-reader`, sets the limit:
+# 50 requests per 5 minutes per IP address, generous on purpose because groups test the
+# page together from one network. Change the number there, not here. The daily quota
+# above still caps the total. The ACL's ARN comes from SSM because it is in another state.
+data "aws_ssm_parameter" "shared_waf_arn" {
+  name = var.shared_waf_ssm_parameter
+}
+
+resource "aws_wafv2_web_acl_association" "reader" {
+  resource_arn = aws_api_gateway_stage.prod.arn
+  web_acl_arn  = data.aws_ssm_parameter.shared_waf_arn.value
+}
+
 resource "aws_api_gateway_deployment" "this" {
   rest_api_id = aws_api_gateway_rest_api.api.id
   triggers = {
@@ -246,6 +275,8 @@ resource "aws_api_gateway_deployment" "this" {
       aws_api_gateway_integration.checked_post.id,
       aws_api_gateway_gateway_response.cors_4xx.response_parameters,
       aws_api_gateway_gateway_response.cors_5xx.response_parameters,
+      aws_api_gateway_gateway_response.waf_limit.response_parameters,
+      aws_api_gateway_gateway_response.waf_limit.status_code,
     ]))
   }
   lifecycle {
