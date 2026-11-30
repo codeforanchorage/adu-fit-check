@@ -349,7 +349,7 @@ function reportChecked(){const a=S.ai;S.ai=null;if(!a||!SURVEY_READER.checked)re
   try{const d=traceDiff(a,{lot:S.lotClosed?S.lot:[],bldgs:S.bldgs,nb:S.nb.map(q=>q.pts),types:S.types,ftPerPx:S.ftPerPx,dist:$("dist").value});
     fetch(SURVEY_READER.checked,{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({...d,sample:!!S.sample}),keepalive:true}).catch(()=>{})}
   catch(e){console.error(e)}}
-$("aiOk").addEventListener("click",()=>{reportChecked();S.unconfirmed=false;$("aiOk").hidden=true;S.mapDirty=true;setMode("place");placeBest();cv.focus({preventScroll:true})});
+$("aiOk").addEventListener("click",()=>{reportChecked();S.unconfirmed=false;$("aiOk").hidden=true;S.mapDirty=true;setMode("place");placeBest();$("card-fit").open=true;cv.focus({preventScroll:true})});
 $("ai").addEventListener("click",async()=>{if(!aiOn()||!S.img||!S.uploaded)return;const btn=$("ai"),img=S.img;btn.disabled=true;btn.textContent="Reading the survey… this can take half a minute";
   const by="trace the survey by hand with steps 1 to 4.";
   try{let blob=null;for(const q of [0.9,0.75,0.6]){blob=await new Promise(r=>S.img.toBlob(r,"image/jpeg",q));if(blob&&blob.size<=AI_MAX_BYTES)break}
@@ -532,8 +532,9 @@ function sceneFromGIS(info,site){
   const z=normZone(info.zone);if(DIST[z])setDistrict(z);else{$("dist").value="Custom";S.needRules=info.zone||"(blank)"}
   const ce=cen(S.lot);S.adu.x=ce.x;S.adu.y=ce.y;S.mapDirty=true;setMode("place");
   placeBest();
+  $("card-fit").open=true;   // every section starts closed; show the answer once there is a lot
   const gd=$("guide");gd.innerHTML="<b>This is your lot from the Municipality's map.</b> ";
-  gd.appendChild(document.createTextNode(frontageNote()+" If a label is wrong, open \"Have a survey?\" above, press 2 Property lines and click the label. The building outlines come from the map and may not show recent work. Drag the ADU to try other spots, and open \"Does it fit?\" on the right for the answer."+(DIST[z]?"":" Zoning district "+(info.zone||"(blank)")+" is not in the list, so set the setbacks by hand.")));
+  gd.appendChild(document.createTextNode(frontageNote()+" If a label is wrong, open \"Have a survey?\" above, press 2 Property lines and click the label. The building outlines come from the map and may not show recent work. Drag the ADU to try other spots, and see \"Does it fit?\" on the right for the answer."+(DIST[z]?"":" Zoning district "+(info.zone||"(blank)")+" is not in the list, so set the setbacks by hand.")));
   sunUpdate();
 }
 // Fill the "other reviews" boxes from map layers (data.js loadFlags, rules.js flagResults).

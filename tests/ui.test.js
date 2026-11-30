@@ -128,7 +128,8 @@ describe("an AI tracing",()=>{
     expect($("aiOk").hidden).toBe(false);expect($("dist").value).toBe("R-2M");
     expect($("guide").textContent).toContain("more than one street");
     expect(sent("tracing-checked").length).toBe(0);
-    click($("aiOk"));
+    $("card-fit").open=false;click($("aiOk"));
+    expect($("card-fit").open).toBe(true);   // the answer opens once the tracing is accepted
     expect($("aiOk").hidden).toBe(true);expect(status()).toMatch(/could fit|does not fit/);expect(rows().length).toBeGreaterThan(5);
     expect(rows().filter(r=>r[0].startsWith("Front lot line")).length).toBe(2);   // a corner lot: both streets are fronts
   });
