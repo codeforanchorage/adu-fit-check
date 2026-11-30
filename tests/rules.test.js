@@ -85,7 +85,7 @@ describe("setbacks (AMC 21.06.020 Table 21.06-1, AMC 21.05.070D.1)",()=>{
   it("just inside the side setback fails and says why",()=>{
     const S=scene(),r=check(S,at(S,14.5,50),R1(),false);
     expect(r.ok).toBe(false);expect(row(r,"Side lot line D").ok).toBe(false);
-    expect(r.why[0]).toBe("4.5 ft from side lot line D. 5 ft required.");
+    expect(r.why[0]).toBe("Too close to the side lot line D: 4.5 ft away. It must be at least 5 ft away.");
   });
   it("ADU touching a lot line fails",()=>{
     const S=scene(),r=check(S,at(S,10,50),R1(),false);   // left wall on line D
@@ -94,7 +94,7 @@ describe("setbacks (AMC 21.06.020 Table 21.06-1, AMC 21.05.070D.1)",()=>{
   });
   it("ADU over a lot line is outside the lot",()=>{
     const S=scene(),r=check(S,at(S,5,50),R1(),false);
-    expect(r.ok).toBe(false);expect(r.why[0]).toBe("Part of the ADU is outside the lot lines.");
+    expect(r.ok).toBe(false);expect(r.why[0]).toBe("Part of the ADU is outside the property lines.");
     expect(row(r,"Side lot line D").m).toBe("outside");
   });
   it("front and rear setbacks",()=>{
@@ -116,7 +116,7 @@ describe("setbacks (AMC 21.06.020 Table 21.06-1, AMC 21.05.070D.1)",()=>{
     const S=scene(),p=at(S,17,50);                            // 7.0 ft from line D
     expect(check(S,p,R1(),false).ok).toBe(true);
     const r=check(S,p,R1({tall:true}),false);
-    expect(r.ok).toBe(false);expect(r.why[0]).toContain("10 ft required for an ADU taller than 15 ft");
+    expect(r.ok).toBe(false);expect(r.why[0]).toContain("at least 10 ft away, because an ADU taller than 15 ft");
     expect(reqFor("side",R1({tall:true}))).toBe(10);expect(reqFor("rear",R1({tall:true}))).toBe(10);expect(reqFor("front",R1({tall:true}))).toBe(20);
   });
   it("rotated ADU: corners reach further than the walls",()=>{
@@ -143,12 +143,12 @@ describe("concave lot",()=>{
   });
   it("in the notch is outside the lot",()=>{
     const s=S(),r=check(s,at(s,50,70),R,false);
-    expect(r.ok).toBe(false);expect(r.why[0]).toBe("Part of the ADU is outside the lot lines.");
+    expect(r.ok).toBe(false);expect(r.why[0]).toBe("Part of the ADU is outside the property lines.");
   });
   it("bridging the notch with every corner inside the lot is still outside",()=>{
     const s=S();s.adu={w:60,d:10,rot:0};                       // corners in the two legs, middle over the notch
     const r=check(s,at(s,50,70),R,false);
-    expect(r.ok).toBe(false);expect(r.why[0]).toBe("Part of the ADU is outside the lot lines.");
+    expect(r.ok).toBe(false);expect(r.why[0]).toBe("Part of the ADU is outside the property lines.");
   });
   it("setback is measured to the notch walls too",()=>{
     const s=S(),r=check(s,at(s,13,70),{...R,side:5},false);    // 3 ft from the outer line, 7 ft from the notch wall
@@ -161,7 +161,7 @@ describe("existing buildings and no-build areas",()=>{
   it("overlap with a building fails; clear of it passes",()=>{
     const S=scene({bldgs:[box(10,60,50,100)]});
     const hit=check(S,at(S,30,50),R1(),false);                // ADU y 35..65 overlaps the house
-    expect(hit.ok).toBe(false);expect(hit.why).toContain("Overlaps existing building 1.");
+    expect(hit.ok).toBe(false);expect(hit.why).toContain("It overlaps existing building 1.");
     expect(check(S,at(S,30,40),R1(),false).ok).toBe(true);    // 5 ft clear
   });
   it("ADU wholly inside a building counts as overlap",()=>{
@@ -176,7 +176,7 @@ describe("existing buildings and no-build areas",()=>{
   it("no-build area",()=>{
     const S=scene({nb:[{label:"Utility easement",pts:box(0,0,60,12)}]});
     const r=check(S,at(S,30,25),R1(),false);                  // ADU y 10..40 sits on the easement
-    expect(r.ok).toBe(false);expect(r.why).toContain("Sits on a utility easement.");
+    expect(r.ok).toBe(false);expect(r.why).toContain("It sits on the utility easement, where you cannot build.");
     expect(check(S,at(S,30,30),R1(),false).ok).toBe(true);
   });
 });
@@ -190,7 +190,7 @@ describe("lot coverage (AMC 21.05.070D.1: house plus all accessory buildings)",(
   it("just over the cap fails",()=>{
     const S=scene({bldgs:[box(10,60,50,120)],adu:{w:20,d:31,rot:0}}),r=check(S,at(S,30,30),R1(),false);   // 3,020 sq ft = 40.3%
     expect(row(r,"Lot coverage").ok).toBe(false);expect(r.ok).toBe(false);
-    expect(r.why[0]).toBe("Lot coverage would be 40.3%. The limit is 40%. A smaller footprint could fit.");
+    expect(r.why[0]).toBe("All the buildings together would cover 40.3% of the lot. The limit is 40%. A smaller ADU could fit.");
   });
   it("a measured footprint replaces the traced outlines",()=>{
     const S=scene({bldgs:[box(10,60,50,120)],bldgArea:1200}),r=check(S,at(S,30,30),R1(),false);

@@ -8,12 +8,12 @@ const ccw=(x0,y0,x1,y1)=>cw(x0,y0,x1,y1).slice().reverse();
 
 describe("addressWhere",()=>{
   it("uppercases and keeps to parcels",()=>{
-    expect(addressWhere(" 1400 w  23rd ave ")).toBe("Parcel_Address LIKE '%1400 W 23RD AVE%' AND GIS_Category='Parcel' AND Parcel_ID IS NOT NULL");
+    expect(addressWhere(" 1400 w  23rd ave ")).toBe("Parcel_Address LIKE '%1400 W 23RD AVE%' AND GIS_Category IN ('Parcel','Economic') AND Parcel_ID IS NOT NULL AND Parcel_ID<>''");
   });
   it("doubles quotes and removes LIKE wildcards",()=>{
     const w=addressWhere("1 O'MALLEY RD%' OR 1=1 --_");
     expect(w).toContain("O''MALLEY");expect(w.match(/%/g)).toHaveLength(2);expect(w).not.toContain("_'");
-    expect(w.replace(/''/g,"").match(/'/g)).toHaveLength(4);   // only the two literals' own quotes
+    expect(w.replace(/''/g,"").match(/'/g)).toHaveLength(6);   // only the address, 'Parcel' and 'Economic' literals' own quotes
   });
 });
 

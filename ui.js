@@ -43,7 +43,7 @@ function computeFits(){const box=$("fits"),had=document.activeElement&&box.conta
 function setRot(r){S.adu.rot=r;$("rot").value=r;$("rotv").textContent=r+"°";$("rot").setAttribute("aria-valuetext",r+" degrees")}
 function placeBest(){const b=bestSpot();if(b){S.adu.x=b.x;S.adu.y=b.y;setRot(b.rot);S.mapDirty=true;update()}return b}
 function goBest(){if(S.mode!=="place")setMode("place");if(blocked()){update();return}const b=placeBest();
-  $("bestMsg").textContent=b?"Placed with "+f1(Math.max(0,b.m))+" ft to spare.":"No room was found for this design on the lot. Try a smaller one, or turn it."}
+  $("bestMsg").textContent=b?"Moved to the roomiest spot, with "+f1(Math.max(0,b.m))+" ft to spare.":"No room was found for this design on the lot. Try a smaller one, or rotate it."}
 
 /* ---------- drawing ---------- */
 function layout(){
@@ -125,12 +125,12 @@ function update(){
   // a zoning district this page has no rules for: say so, and show no result worked out with another district's numbers
   if(S.needRules&&ready()){S.result=null;st.className="status idle";tx.textContent="This page does not have the rules for this lot";tag.className="tag";tag.textContent="";
     hint.textContent="Its zoning district, "+S.needRules+", is not in this page's list, so the page cannot say whether an ADU fits. Zoning staff can tell you the setbacks for this lot. If you know them, open \"The rules used for this lot\" and enter them.";draw();$("fits").innerHTML="";return}
-  if(!ready()){S.result=null;st.className="status idle";tx.textContent=!S.ftPerPx?"Set the scale first (step 1).":"Trace the lot lines (step 2).";tag.className="tag";tag.textContent="";hint.textContent="";draw();$("fits").innerHTML="";return}
+  if(!ready()){S.result=null;st.className="status idle";tx.textContent=!S.ftPerPx?"Set the scale first (step 1).":"Trace the property lines (step 2).";tag.className="tag";tag.textContent="";hint.textContent="";draw();$("fits").innerHTML="";return}
   const r=check(S,aduPoly(S.adu.x,S.adu.y),rules(),false);S.result=r;
   st.className="status "+(r.ok?"ok":"bad");tx.textContent=r.ok?"This ADU could fit here":"It does not fit at this spot";
   tag.className="tag "+(r.ok?"ok":"bad");tag.textContent=r.ok?"Could fit":"Does not fit";
   hint.textContent=r.ok?"That is a good sign. The next step is a free zoning review meeting with the Municipality: open \"What it takes to build one\" below."
-    :"Drag it to a green area, turn it, or press \"Find the best spot\". The buttons under \"Which designs fit on this lot\" show which designs have room.";
+    :"Drag it to a green area, rotate it, or press \"Find the best spot\" under \"Choose an ADU design\". That section also shows which designs have room.";
   r.why.forEach(w=>{const li=document.createElement("li");li.textContent=w;why.appendChild(li)});
   r.rows.forEach(o=>{const tr=document.createElement("tr");
     [[o.name,""],[o.m,"num"],[o.r,"num"]].forEach(([t,c])=>{const td=document.createElement("td");td.textContent=t;td.className=c;tr.appendChild(td)});
@@ -150,10 +150,10 @@ function flags(){const ul=$("need");ul.innerHTML="";const on=[...document.queryS
 /* ---------- modes ---------- */
 const GUIDE={
   scale:"<b>Step 1.</b> Click the two ends of a line whose length is printed on the survey, such as a lot line. Then type its length.",
-  lot:"<b>Step 2.</b> Click each corner of the lot in order. Click the first corner again to close it. Then click a line's label to change it between Front, Side, Rear and Alley.",
+  lot:"<b>Step 2.</b> Click each corner of your property in order. Click the first corner again to close the shape. Then click a line's label to change it between Front (on the street), Side, Rear and Alley.",
   bldg:"<b>Step 3.</b> Click the corners of each existing building. Click the first corner again to close each one.",
-  nobuild:"<b>Step 4.</b> Pick a type, then click the corners of any area you cannot build on, such as an easement or septic field.",
-  place:"<b>Step 5.</b> Drag the ADU around the lot, or click a spot to move it there. Arrow keys nudge it one foot."};
+  nobuild:"<b>Step 4.</b> Pick a type, then click the corners of any area you cannot build on, such as a utility strip (easement) or septic field.",
+  place:"<b>Step 5.</b> Drag the ADU around the lot, or click a spot to move it there. Arrow keys nudge it one foot. Green areas show where it would fit."};
 // Shown under each of steps 1 to 4. Step 5 says its own keys.
 const KEYS=" <b>By keyboard:</b> move to the drawing with Tab, then the arrow keys move a crosshair (hold Shift for small steps), Enter places a point and Backspace takes the last one back.";
 function setMode(m){S.mode=m;S.draft=[];S.cur=null;if(m!=="scale")S.scalePts=[];if(S.three&&m!=="place")show3d(false);if(m!=="place")$("tools").open=true;
@@ -377,10 +377,10 @@ function applyFrontage(){const s=S.site;if(!s)return;const r=typesFromEdges(S.lo
 function frontageNote(){const s=S.site,r=s.frontage,ix=k=>s.edges.map((e,i)=>e.kind===k?L(i):null).filter(Boolean),ls=a=>a.length>1?"Lines "+a.join(", "):"Line "+a[0];
   const out=[];
   if(!r.streets.length)out.push("No street was found next to this lot on the map, so line "+L(S.types.indexOf("front"))+" is only a placeholder for the front. Open step 2 and click the line labels to set them.");
-  else if(r.streets.length===1)out.push(ls(ix("street"))+" along "+r.streets[0]+(ix("street").length>1?" are":" is")+" the front.");
-  else out.push("This lot has more than one street side: "+r.streets.join(" and ")+". Each street line gets the full front setback here, and there is no rear setback: the other lines are sides (AMC 21.06.030C.4). The zoning director decides the setbacks on a lot like this and may reduce one front setback to no less than half.");
-  if(ix("alley").length)out.push(ls(ix("alley"))+" along an alley: no setback there.");
-  if(ix("open").length)out.push(ls(ix("open"))+" faces land with no parcel and no mapped street or alley. Check how it should be labelled.");
+  else if(r.streets.length===1)out.push(ls(ix("street"))+" along "+r.streets[0]+(ix("street").length>1?" are":" is")+" the front of the lot.");
+  else out.push("This lot is on more than one street: "+r.streets.join(" and ")+". Each street side is treated as a front, which needs the most room, and the other lines are sides. On a lot like this, zoning staff decide the final setbacks and may allow less room on one street side.");
+  if(ix("alley").length)out.push(ls(ix("alley"))+" along an alley, so the ADU can go right up to it.");
+  if(ix("open").length)out.push(ls(ix("open"))+" borders land the map does not show as a lot, street or alley. Check what is there and set the label.");
   return out.join(" ")}
 // The sheet for a looked-up parcel: title, notice, north arrow and scale bar, drawn on plain
 // paper or over an aerial photo. fr is the sheet frame (data.js sheetBox). The photo sheet is
@@ -533,7 +533,7 @@ function sceneFromGIS(info,site){
   const ce=cen(S.lot);S.adu.x=ce.x;S.adu.y=ce.y;S.mapDirty=true;setMode("place");
   placeBest();
   const gd=$("guide");gd.innerHTML="<b>This is your lot from the Municipality's map.</b> ";
-  gd.appendChild(document.createTextNode(frontageNote()+" If a label is wrong, open \"Have a survey of your lot?\" above, press 2 Lot lines and click the label. The building outlines come from the map and may not show recent work. Drag the ADU to try other spots."+(DIST[z]?"":" Zoning district "+(info.zone||"(blank)")+" is not in the list, so set the setbacks by hand.")));
+  gd.appendChild(document.createTextNode(frontageNote()+" If a label is wrong, open \"Have a survey?\" above, press 2 Property lines and click the label. The building outlines come from the map and may not show recent work. Drag the ADU to try other spots, and open \"Does it fit?\" on the right for the answer."+(DIST[z]?"":" Zoning district "+(info.zone||"(blank)")+" is not in the list, so set the setbacks by hand.")));
   sunUpdate();
 }
 // Fill the "other reviews" boxes from map layers (data.js loadFlags, rules.js flagResults).
@@ -580,8 +580,9 @@ $("addrGo").addEventListener("click",lookup);
 if(EXAMPLE_ADDRESS){const b=$("addrEx");b.hidden=false;b.textContent="Try an example: "+EXAMPLE_ADDRESS;b.addEventListener("click",()=>{$("addr").value=EXAMPLE_ADDRESS;lookup()})}$("addr").addEventListener("keydown",e=>{if(e.key==="Enter")lookup()});
 
 /* ---------- sample survey (made up) ---------- */
+let sampleCanvas=null;   // the example sheet on screen, so it can be redrawn once the fonts arrive
 function sample(){
-  const c=document.createElement("canvas");c.width=760;c.height=1000;const g=c.getContext("2d"),k=6; // 6 px per foot
+  const c=sampleCanvas=document.createElement("canvas");c.width=760;c.height=1000;const g=c.getContext("2d"),k=6; // 6 px per foot
   g.fillStyle="#fbfbf8";g.fillRect(0,0,760,1000);g.strokeStyle="#222";g.lineWidth=2;g.strokeRect(14,14,732,972);
   const T=(t,x,y,f,a,rot)=>{g.save();g.translate(x,y);if(rot)g.rotate(rot);g.font=f||"12px 'IBM Plex Mono',monospace";g.fillStyle="#222";g.textAlign=a||"center";g.fillText(t,0,0);g.restore()};
   T("AS-BUILT SURVEY",380,50,"700 20px Archivo,Arial,sans-serif");T("LOT 7, BLOCK 3, EXAMPLE SUBDIVISION",380,72);T("SAMPLE ONLY. NOT A REAL SURVEY.",380,92,"600 12px 'IBM Plex Mono',monospace");
@@ -607,4 +608,4 @@ function sample(){
 $("sample").addEventListener("click",sample);
 window.addEventListener("resize",()=>{layout();draw();if(S.three&&v3)v3.resize()});
 flags();sample();loadPlans();
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(S.ftPerPx===1/6&&S.bldgs.length===2&&S.img&&S.img.width===760){const a={...S.adu},m=S.mode;sample();Object.assign(S.adu,a);setMode(m)}});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(S.img&&S.img===sampleCanvas){const a={...S.adu},m=S.mode;sample();Object.assign(S.adu,a);setMode(m)}});

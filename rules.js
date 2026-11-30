@@ -108,31 +108,31 @@ export function check(scene,poly,R,quick){
   const S=scene,f=S.ftPerPx,rows=[],why=[];let ok=true;
   const fail=(msg)=>{ok=false;if(!quick)why.push(msg)};
   const inLot=poly.every(p=>inside(p,S.lot))&&!crosses(poly,S.lot);
-  if(!inLot){fail("Part of the ADU is outside the lot lines.");if(quick)return {ok:false}}
+  if(!inLot){fail("Part of the ADU is outside the property lines.");if(quick)return {ok:false}}
   for(let i=0;i<S.lot.length;i++){
     // a line with no label yet is checked as a side
     const t=S.types[i]||"side",req=reqFor(t,R),d=inLot?polySeg(poly,S.lot[i],S.lot[(i+1)%S.lot.length])*f:0;
     const pass=inLot&&d>=req-0.05;
-    if(!pass&&inLot)fail(f1(d)+" ft from "+TNAME[t].toLowerCase()+" lot line "+L(i)+". "+req+" ft required"+(t==="side"&&R.tall&&R.side<10?" for an ADU taller than 15 ft next to an R-1 or R-1A lot":"")+".");
+    if(!pass&&inLot)fail("Too close to the "+TNAME[t].toLowerCase()+" lot line "+L(i)+": "+f1(d)+" ft away. It must be at least "+req+" ft away"+(t==="side"&&R.tall&&R.side<10?", because an ADU taller than 15 ft next to an R-1 or R-1A lot needs more room":"")+".");
     if(quick&&!pass)return {ok:false};
     rows.push({name:TNAME[t]+" lot line "+L(i),m:inLot?f1(d)+" ft":"outside",r:t==="alley"?"none":"≥ "+req+" ft",ok:pass,seg:inLot?closest(poly,S.lot[i],S.lot[(i+1)%S.lot.length]):null});
   }
   S.bldgs.forEach((b,i)=>{const d=polyPoly(poly,b)*f,pass=d>0&&d>=R.sep-0.05;
-    if(!pass)fail(d===0?"Overlaps existing building "+(i+1)+".":f1(d)+" ft from existing building "+(i+1)+". "+R.sep+" ft gap set.");
+    if(!pass)fail(d===0?"It overlaps existing building "+(i+1)+".":"Only "+f1(d)+" ft from existing building "+(i+1)+". You asked for "+R.sep+" ft of space.");
     rows.push({name:"Existing building "+(i+1),m:d===0?"overlaps":f1(d)+" ft",r:R.sep>0?"≥ "+R.sep+" ft":"no overlap",ok:pass})});
   if(quick&&!ok)return {ok:false};
-  S.nb.forEach(z=>{const hit=polyPoly(poly,z.pts)===0;if(hit)fail("Sits on a "+z.label.toLowerCase()+".");
+  S.nb.forEach(z=>{const hit=polyPoly(poly,z.pts)===0;if(hit)fail("It sits on the "+z.label.toLowerCase()+", where you cannot build.");
     rows.push({name:z.label,m:hit?"overlaps":"clear",r:"no overlap",ok:!hit})});
   let aA=S.adu.w*S.adu.d;
   const lotA=area(S.lot)*f*f,bA=S.bldgArea!=null?S.bldgArea:S.bldgs.reduce((s,b)=>s+area(b),0)*f*f,cov=(bA+aA)/lotA*100,covOk=cov<=R.cov+0.05;
-  if(!covOk)fail("Lot coverage would be "+f1(cov)+"%. The limit is "+R.cov+"%. A smaller footprint could fit.");
+  if(!covOk)fail("All the buildings together would cover "+f1(cov)+"% of the lot. The limit is "+R.cov+"%. A smaller ADU could fit.");
   rows.push({name:"Lot coverage with ADU",m:f1(cov)+"%",r:"≤ "+R.cov+"%",ok:covOk});
   // AMC 21.05.070D.1.b.iii(B)(4): the size limit is on the gross floor area of the ADU, "not
   // including any related garage". A catalog plan gives its own floor area (plans.json), which
   // can differ from its footprint: a unit over a garage, or two stories. A hand-entered size
   // is taken as one story, so its floor area is its footprint.
   const own=S.adu.floorArea!=null;if(own)aA=S.adu.floorArea;
-  const szOk=aA<=R.maxA+0.5;if(!szOk)fail("Floor area is "+aA+" sq ft. The limit for this lot is "+Math.round(R.maxA).toLocaleString()+" sq ft"+(R.house?" (900 sq ft or 40% of the main house, whichever is greater, up to 1,200)":"")+".");
+  const szOk=aA<=R.maxA+0.5;if(!szOk)fail("The ADU has "+Math.round(aA).toLocaleString()+" sq ft of floor space. The most allowed on this lot is "+Math.round(R.maxA).toLocaleString()+" sq ft"+(R.house?" (900 sq ft or 40% of the main house, whichever is greater, up to 1,200)":"")+".");
   rows.push({name:own?"ADU floor area (from the plan sheet)":"ADU floor area (one story)",m:aA+" sq ft",r:"≤ "+Math.round(R.maxA).toLocaleString()+" sq ft",ok:szOk});
   return {ok,rows,why,lotA,cov};
 }

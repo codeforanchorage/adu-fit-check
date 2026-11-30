@@ -79,9 +79,14 @@ async function query(layer,params){
 }
 
 // Build the WHERE clause for an address search. Quotes are doubled and LIKE wildcards removed.
+// Land is held as 'Parcel' or 'Economic' records: an Economic record is a property filed with no
+// Parcel record (checked 2026-11-30: 473 of them are in residential districts, such as
+// 3537 W 84TH AVE). 'Lease' records sit on top of other land and are left out. Outlines with
+// no assessment data have an empty Parcel_ID, not a null one.
+export const LAND="GIS_Category IN ('Parcel','Economic')";
 export function addressWhere(q){
   const a=String(q||"").toUpperCase().replace(/[%_\[\]\\]/g," ").replace(/\s+/g," ").trim().replace(/'/g,"''");
-  return "Parcel_Address LIKE '%"+a+"%' AND GIS_Category='Parcel' AND Parcel_ID IS NOT NULL";
+  return "Parcel_Address LIKE '%"+a+"%' AND "+LAND+" AND Parcel_ID IS NOT NULL AND Parcel_ID<>''";
 }
 
 const signed=r=>{let s=0;for(let i=0;i+1<r.length;i++)s+=r[i][0]*r[i+1][1]-r[i+1][0]*r[i][1];return s/2};
@@ -136,7 +141,7 @@ export async function loadSite(parcel){
   const env=m=>[Math.min(...xs)-m,Math.min(...ys)-m,Math.max(...xs)+m,Math.max(...ys)+m].join(",");
   const box=m=>({geometry:env(m/FT_PER_UNIT),geometryType:"esriGeometryEnvelope",inSR:String(SR),spatialRel:"esriSpatialRelIntersects"});
   // Middle of the parcel in latitude and longitude, only for the "See street view" link.
-  const where=query(LAYERS.parcels,{where:"Parcel_ID='"+String(parcel.pid).replace(/[^0-9A-Za-z]/g,"")+"' AND GIS_Category='Parcel'",returnExtentOnly:"true",outSR:"4326"})
+  const where=query(LAYERS.parcels,{where:"Parcel_ID='"+String(parcel.pid).replace(/[^0-9A-Za-z]/g,"")+"' AND "+LAND,returnExtentOnly:"true",outSR:"4326"})
     .then(d=>{const e=d.extent;return e&&isFinite(e.xmin+e.ymin+e.xmax+e.ymax)?{lat:(e.ymin+e.ymax)/2,lon:(e.xmin+e.xmax)/2}:null}).catch(()=>null);
   // Every building near the lot, with its mapped height, for drawing shadows. ELEVATION is
   // not documented by the layer; across the whole layer (checked 2026-11-24) it runs from 8

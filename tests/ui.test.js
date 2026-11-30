@@ -77,13 +77,13 @@ describe("tracing by keyboard",()=>{
     expect(document.querySelector('[data-mode="place"]').getAttribute("aria-pressed")).toBe("true");   // the lot was already traced, so on to step 5
   });
   it("step 2: corners, Home and Enter trace and close the lot",()=>{
-    mode("lot");click($("clear"));expect(status()).toBe("Trace the lot lines (step 2).");
+    mode("lot");click($("clear"));expect(status()).toBe("Trace the property lines (step 2).");
     expect($("lineTypes").classList.contains("on")).toBe(false);
     key("ArrowDown");key("Enter");expect($("kbdMsg").textContent).toBe("Corner 1 placed.");
     keys("ArrowRight",12);key("Enter");keys("ArrowDown",12);key("Enter");
     key("Home");expect($("kbdMsg").textContent).toContain("Enter closes the shape");
     key("Enter");expect($("kbdMsg").textContent).toBe("Shape closed.");
-    expect(status()).not.toBe("Trace the lot lines (step 2).");
+    expect(status()).not.toBe("Trace the property lines (step 2).");
     expect($("lineTypes").querySelectorAll("select").length).toBe(3);
   });
   it("step 2: Backspace takes back a corner, and two corners cannot close a shape",()=>{

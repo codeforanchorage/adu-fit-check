@@ -53,7 +53,9 @@ edge, and y runs from 0 at the top edge to 1000 at the bottom edge.
 Report:
 - lot: the corners of the lot boundary, in order around the boundary. Edge i runs from corner \
 i to corner i+1, and the last edge runs back to corner 0.
-- street_edges: every lot edge that runs along a street, with the street name printed beside \nit (an empty string if no name is printed). A corner lot has edges on two streets: list them \nall. Put the edge the house faces first. Do not list alleys here.
+- street_edges: every lot edge that runs along a street, with the street name printed beside \
+it (an empty string if no name is printed). A corner lot has edges on two streets: list them \
+all. Put the edge the house faces first. Do not list alleys here.
 - alley_edges: the indexes of any lot edges that run along an alley. Empty if there are none.
 - buildings: the outline of each existing structure, such as the house, garage and sheds, \
 with a short label for each.
