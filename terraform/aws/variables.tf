@@ -35,26 +35,26 @@ variable "effort" {
 }
 
 variable "reserved_concurrency" {
-  description = "Most survey reads that can run at once"
+  description = "Most survey reads that can run at once (10 so a group can test together; the daily quota caps the spend)"
   type        = number
-  default     = 2
+  default     = 10
 }
 
 variable "api_rate_limit" {
   description = "Requests per second allowed through the stage"
   type        = number
-  default     = 1
+  default     = 5
 }
 
 variable "api_burst_limit" {
   type    = number
-  default = 2
+  default = 10
 }
 
 variable "daily_quota" {
   description = "Hard cap on survey reads per day, enforced by API Gateway"
   type        = number
-  default     = 200
+  default     = 400
 }
 
 variable "shared_waf_ssm_parameter" {
