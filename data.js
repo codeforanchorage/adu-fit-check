@@ -84,8 +84,23 @@ async function query(layer,params){
 // 3537 W 84TH AVE). 'Lease' records sit on top of other land and are left out. Outlines with
 // no assessment data have an empty Parcel_ID, not a null one.
 export const LAND="GIS_Category IN ('Parcel','Economic')";
+// The assessor writes "8700 MIDLAND PL" and "3537 W 84TH AVE". People type or paste
+// "8700 Midland Pl., Anchorage, AK 99502" or "3537 West 84th Avenue", which a LIKE search
+// would miss, so the city, state, ZIP and periods are dropped and words shortened first.
+const SUFFIX={AVENUE:"AVE",STREET:"ST",PLACE:"PL",DRIVE:"DR",ROAD:"RD",CIRCLE:"CIR",COURT:"CT",LANE:"LN",
+  BOULEVARD:"BLVD",HIGHWAY:"HWY",TERRACE:"TER",PARKWAY:"PKWY",TRAIL:"TRL"};
+const DIR={NORTH:"N",SOUTH:"S",EAST:"E",WEST:"W"};
+export function normAddress(q){
+  let a=String(q||"").toUpperCase().replace(/[‘’]/g,"'").split(",")[0].replace(/\./g," ").replace(/\s+/g," ").trim();
+  // "... ANCHORAGE AK 99502" typed without commas
+  a=a.replace(/(\s+(ANCHORAGE|ALASKA|AK|\d{5}(-\d{4})?))+$/,"");
+  const t=a.split(" ");
+  if(t.length>2&&/^\d/.test(t[0])&&DIR[t[1]])t[1]=DIR[t[1]];   // only right after the house number
+  if(t.length>1&&SUFFIX[t[t.length-1]])t[t.length-1]=SUFFIX[t[t.length-1]];
+  return t.join(" ");
+}
 export function addressWhere(q){
-  const a=String(q||"").toUpperCase().replace(/[%_\[\]\\]/g," ").replace(/\s+/g," ").trim().replace(/'/g,"''");
+  const a=normAddress(q).replace(/[%_\[\]\\]/g," ").replace(/\s+/g," ").trim().replace(/'/g,"''");
   return "Parcel_Address LIKE '%"+a+"%' AND "+LAND+" AND Parcel_ID IS NOT NULL AND Parcel_ID<>''";
 }
 

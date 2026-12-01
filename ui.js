@@ -565,13 +565,13 @@ async function loadParcel(p){const btn=$("addrGo"),seq=++loadSeq;btn.disabled=tr
   }catch(e){console.error(e);if(seq===loadSeq)amsg("Your lot was found but the map data did not load. Try again in a minute, or upload a survey.")}
   finally{btn.disabled=false}}
 async function lookup(){const q=$("addr").value.trim(),btn=$("addrGo"),pick=$("addrPick");if(!q||btn.disabled)return;const seq=++loadSeq;btn.disabled=true;pick.innerHTML="";amsg("Looking up your lot…");
-  let list;
-  try{const d=await data();list=await d.findParcels(q)}
+  let list,d;
+  try{d=await data();list=await d.findParcels(q)}
   catch(e){console.error(e);if(seq===loadSeq)amsg("Address lookup could not reach the Municipality's map service. Try again in a minute, or upload a survey.");btn.disabled=false;return}
   btn.disabled=false;
   if(seq!==loadSeq){amsg("");return}   // a survey was loaded while the address was being looked up
   if(!list.length){amsg("No lot found at that address. Try the short street type, like 123 W 10TH AVE.");return}
-  const Q=q.toUpperCase().replace(/\s+/g," "),exact=list.filter(p=>p.addr===Q);
+  const Q=d.normAddress(q),exact=list.filter(p=>p.addr===Q);
   if(list.length===1||exact.length===1){loadParcel(exact[0]||list[0]);return}
   amsg(list.length+(list.more?" or more":"")+" lots match. Pick yours"+(list.more?", or type more of the address":"")+".");
   list.forEach(p=>pick.appendChild(btnEl(p.addr+"  (parcel "+p.pid+")",()=>loadParcel(p))));

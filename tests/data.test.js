@@ -1,11 +1,22 @@
 import {describe,it,expect} from "vitest";
 import {readFileSync} from "node:fs";
-import {addressWhere,ringsToPolygons,clipToLot,distToPolygons,sheetBox,aerialUrl,AERIALS,SR} from "../data.js";
+import {addressWhere,normAddress,ringsToPolygons,clipToLot,distToPolygons,sheetBox,aerialUrl,AERIALS,SR} from "../data.js";
 
 // Esri rings: outer clockwise (with y up), holes counter-clockwise, closed.
 const cw=(x0,y0,x1,y1)=>[[x0,y0],[x0,y1],[x1,y1],[x1,y0],[x0,y0]];
 const ccw=(x0,y0,x1,y1)=>cw(x0,y0,x1,y1).slice().reverse();
 
+describe("normAddress",()=>{
+  it("turns typed and pasted addresses into the assessor's form",()=>{
+    expect(normAddress("8700 Midland Pl., Anchorage, AK 99502")).toBe("8700 MIDLAND PL");
+    expect(normAddress("8700 Midland Place Anchorage AK 99502-1234")).toBe("8700 MIDLAND PL");
+    expect(normAddress("3537 West 84th Avenue")).toBe("3537 W 84TH AVE");
+    expect(normAddress("3537 W. 84th Ave.")).toBe("3537 W 84TH AVE");
+    expect(normAddress("1 O’Malley Road")).toBe("1 O'MALLEY RD");
+    expect(normAddress("200 West")).toBe("200 WEST");   // a street named West is left alone
+    expect(normAddress("8700 midland")).toBe("8700 MIDLAND");
+  });
+});
 describe("addressWhere",()=>{
   it("uppercases and keeps to parcels",()=>{
     expect(addressWhere(" 1400 w  23rd ave ")).toBe("Parcel_Address LIKE '%1400 W 23RD AVE%' AND GIS_Category IN ('Parcel','Economic') AND Parcel_ID IS NOT NULL AND Parcel_ID<>''");
