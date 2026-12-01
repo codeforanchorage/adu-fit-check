@@ -534,7 +534,7 @@ function sceneFromGIS(info,site){
   placeBest();
   $("card-fit").open=true;   // every section starts closed; show the answer once there is a lot
   const gd=$("guide");gd.innerHTML="<b>This is your lot from the Municipality's map.</b> ";
-  gd.appendChild(document.createTextNode(frontageNote()+" If a label is wrong, open \"Have a survey?\" above, press 2 Property lines and click the label. The building outlines come from the map and may not show recent work. Drag the ADU to try other spots, and see \"Does it fit?\" on the right for the answer."+(DIST[z]?"":" Zoning district "+(info.zone||"(blank)")+" is not in the list, so set the setbacks by hand.")));
+  gd.appendChild(document.createTextNode(frontageNote()+" If a label is wrong, open \"Have a survey?\" above, press 2 Property lines and click the label. The building outlines come from the map and may not show recent work. Drag the ADU to try other spots, and see \"Does it fit?\" for the answer (beside the drawing, or below it on a phone)."+(DIST[z]?"":" Zoning district "+(info.zone||"(blank)")+" is not in the list, so set the setbacks by hand.")));
   sunUpdate();
 }
 // Fill the "other reviews" boxes from map layers (data.js loadFlags, rules.js flagResults).

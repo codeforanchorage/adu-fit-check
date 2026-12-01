@@ -64,9 +64,9 @@ variable "shared_waf_ssm_parameter" {
 }
 
 variable "spike_per_hour" {
-  description = "Alarm when this many reads happen in one hour"
+  description = "Alarm when this many reads happen in one hour (150 so a group test does not set it off; the daily quota is 400)"
   type        = number
-  default     = 50
+  default     = 150
 }
 
 variable "alarm_sns_topic_arn" {
