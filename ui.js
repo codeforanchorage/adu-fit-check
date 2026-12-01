@@ -570,7 +570,7 @@ async function lookup(){const q=$("addr").value.trim(),btn=$("addrGo"),pick=$("a
   catch(e){console.error(e);if(seq===loadSeq)amsg("Address lookup could not reach the Municipality's map service. Try again in a minute, or upload a survey.");btn.disabled=false;return}
   btn.disabled=false;
   if(seq!==loadSeq){amsg("");return}   // a survey was loaded while the address was being looked up
-  if(!list.length){amsg("No lot found at that address. Try the short street type, like 123 W 10TH AVE.");return}
+  if(!list.length){amsg("No lot found at that address. Check the house number and street name. Only addresses in the Municipality of Anchorage are covered.");return}
   const Q=d.normAddress(q),exact=list.filter(p=>p.addr===Q);
   if(list.length===1||exact.length===1){loadParcel(exact[0]||list[0]);return}
   amsg(list.length+(list.more?" or more":"")+" lots match. Pick yours"+(list.more?", or type more of the address":"")+".");
